@@ -1,6 +1,5 @@
 #include <iostream>
 #include <iomanip>
-#include <cmath>
 
 using namespace std;
 
@@ -8,58 +7,63 @@ const int MAX_M = 10;
 const int MAX_N = 12;
 
 // 1. Функция ввода размеров и элементов матрицы
-void inputMatrix(double a[MAX_M][MAX_N], int& m, int& n) {
+void inputMatrix(double g[MAX_M][MAX_N], int& m, int& n) {
     cin >> m >> n;
     for (int i = 0; i < m; ++i) {
         for (int j = 0; j < n; ++j) {
-            cin >> a[i][j];
+            cin >> g[i][j];
         }
     }
 }
 
-// 2. Функция вычисления среднего геометрического модулей элементов строки
-double calcRowGeomMean(const double row[MAX_N], int n) {
-    double s = 0.0;
-    for (int j = 0; j < n; ++j) {
-        s += log(fabs(row[j]));
-    }
-    return exp(s / n);
-}
-
-// 3. Функция поиска элемента с максимальным отклонением от среднего геометрического
-void findMaxDeviation(const double row[MAX_N], int n, double& maxElem, double& maxDiff) {
-    double g = calcRowGeomMean(row, n);
-    maxElem = row[0];
-    maxDiff = fabs(maxElem - g);
-
+// 2. Функция поиска индекса максимального элемента в строке
+int findMaxIndex(const double row[MAX_N], int n) {
+    int maxIdx = 0;
     for (int j = 1; j < n; ++j) {
-        double c = fabs(row[j] - g);
-        if (c > maxDiff) {
-            maxDiff = c;
-            maxElem = row[j];
+        if (row[j] > row[maxIdx]) {
+            maxIdx = j;
         }
+    }
+    return maxIdx;
+}
+
+// 3. Функция вычисления сумм элементов до и после максимального элемента строки
+void calcSumsAroundMax(const double row[MAX_N], int n, int& maxCol, double& sumBefore, double& sumAfter) {
+    int maxIdx = findMaxIndex(row, n);
+    maxCol = maxIdx + 1; // номер столбца (нумерация с 1 для вывода пользователю)
+    sumBefore = 0.0;
+    sumAfter = 0.0;
+
+    for (int j = 0; j < maxIdx; ++j) {
+        sumBefore += row[j];
+    }
+    for (int j = maxIdx + 1; j < n; ++j) {
+        sumAfter += row[j];
     }
 }
 
-// 4. Функция вывода матрицы и результатов для каждой строки
-void printResult(const double a[MAX_M][MAX_N], int m, int n) {
+// 4. Функция вывода матрицы, номера столбца максимума и найденных сумм
+void printResult(const double g[MAX_M][MAX_N], int m, int n) {
     for (int i = 0; i < m; ++i) {
-        double d, r;
-        findMaxDeviation(a[i], n, d, r);
+        int maxCol;
+        double sumBefore, sumAfter;
+        calcSumsAroundMax(g[i], n, maxCol, sumBefore, sumAfter);
 
         for (int j = 0; j < n; ++j) {
-            cout << setw(10) << a[i][j] << " ";
+            cout << setw(10) << g[i][j] << " ";
         }
-        cout << " | " << setw(10) << d << " " << setw(10) << r << "\n";
+        cout << " | " << setw(4) << maxCol
+             << " " << setw(10) << sumBefore
+             << " " << setw(10) << sumAfter << "\n";
     }
 }
 
 int main() {
     int m, n;
-    double a[MAX_M][MAX_N];
+    double g[MAX_M][MAX_N];
 
-    inputMatrix(a, m, n);
-    printResult(a, m, n);
+    inputMatrix(g, m, n);
+    printResult(g, m, n);
 
     return 0;
 }
