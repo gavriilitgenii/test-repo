@@ -1,0 +1,139 @@
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+#include <clocale>
+
+using namespace std;
+
+const size_t N = 10;
+
+void fillArray(int a[], size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        a[i] = rand() % 100;
+    }
+}
+
+void printArray(const int a[], size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        cout << a[i] << " ";
+    }
+    cout << endl;
+}
+
+void selectionSort(int a[], size_t n, bool d, size_t &c, size_t &p) {
+    c = 0;
+    p = 0;
+    for (size_t i = 0; i + 1 < n; i++) {
+        size_t m = i;
+        for (size_t j = i + 1; j < n; j++) {
+            c++;
+            if (d ? a[j] < a[m] : a[j] > a[m]) {
+                m = j;
+            }
+        }
+        if (m != i) {
+            int k = a[i];
+            a[i] = a[m];
+            a[m] = k;
+            p++;
+        }
+    }
+}
+
+void bubbleSort(int a[], size_t n, bool d, size_t &c, size_t &p) {
+    c = 0;
+    p = 0;
+    size_t i = 0;
+    bool t = true;
+    while (t) {
+        t = false;
+        for (size_t j = 0; j + 1 + i < n; j++) {
+            c++;
+            if (d ? a[j] > a[j + 1] : a[j] < a[j + 1]) {
+                int k = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = k;
+                p++;
+                t = true;
+            }
+        }
+        i++;
+    }
+}
+
+void taskSort(int a[], size_t n) {
+    for (size_t i = 0; i + 1 < n; i++) {
+        for (size_t j = i + 1; j < n; j++) {
+            bool iEven = (a[i] % 2 == 0);
+            bool jEven = (a[j] % 2 == 0);
+            bool needSwap = false;
+
+            if (!iEven && jEven) {
+                needSwap = true;
+            } else if (iEven && jEven && a[i] > a[j]) {
+                needSwap = true;
+            } else if (!iEven && !jEven && a[i] < a[j]) {
+                needSwap = true;
+            }
+
+            if (needSwap) {
+                int k = a[i];
+                a[i] = a[j];
+                a[j] = k;
+            }
+        }
+    }
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+    srand(time(NULL));
+
+    int x[N];
+    int y[N];
+    int z[N];
+    int w[N];
+
+    fillArray(x, N);
+    cout << "Исходный массив:" << endl;
+    printArray(x, N);
+
+    for (size_t i = 0; i < N; i++) {
+        y[i] = x[i];
+        z[i] = x[i];
+        w[i] = x[i];
+    }
+
+    cout << endl << "=== Задание с листочка ===" << endl;
+    taskSort(w, N);
+    cout << "Результат: ";
+    printArray(w, N);
+
+    size_t c, p;
+
+    for (int q = 1; q <= 3; q++) {
+        bool d = (q != 3);
+
+        cout << endl << "=== Сортировка " << q << ": ";
+        if (q == 1) {
+            cout << "исходный массив по возрастанию";
+        } else if (q == 2) {
+            cout << "отсортированный массив по возрастанию (заново)";
+        } else {
+            cout << "отсортированный массив по убыванию";
+        }
+        cout << " ===" << endl;
+
+        selectionSort(y, N, d, c, p);
+        cout << "Выбором:    ";
+        printArray(y, N);
+        cout << "            сравнений: " << c << ", перестановок: " << p << endl;
+
+        bubbleSort(z, N, d, c, p);
+        cout << "Пузырьком:  ";
+        printArray(z, N);
+        cout << "            сравнений: " << c << ", перестановок: " << p << endl;
+    }
+
+    return 0;
+}
